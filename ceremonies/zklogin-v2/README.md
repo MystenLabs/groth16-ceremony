@@ -19,6 +19,8 @@ The [status page](https://zkceremony.sui.io/status) shows the ceremony state and
 - You need a machine that can stay on for your turn. Keep the terminal open and the laptop lid up.
 - Use a machine with 6 or more CPU cores and 8 GB or more of memory. With 4 cores or fewer,
   the turn can end before your contribution is complete.
+- Use a stable connection of 10 Mbit/s or more, for download and for upload. The CLI downloads
+  and uploads a file of about 123 MB. An upload that takes more than 5 minutes fails.
 - Your turn takes 3 to 10 minutes on such a machine. If other contributors are before you, you wait first.
 
 ## Contribute
