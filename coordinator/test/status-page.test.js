@@ -1,0 +1,74 @@
+// Run the status page script without a browser.
+//
+// How it works:
+// 1. A stub `document` gives one plain object for each element ID.
+// 2. A stub `fetch` answers each request from a map that the test owns.
+// 3. `node:vm` runs `status_page.js` with these stubs. The script starts the first refresh.
+// 4. The handler of the "Refresh now" button starts each later refresh.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const script = fs.readFileSync(new URL('../src/status_page.js', import.meta.url), 'utf8');
+
+function element() {
+  return {
+    textContent: '', hidden: false, href: '', className: '', dataset: {}, children: [],
+    classList: { toggle() {} }, setAttribute() {}, removeAttribute() {},
+    append(...nodes) { this.children.push(...nodes); },
+    replaceChildren(...nodes) { this.children = nodes; },
+    addEventListener(type, handler) { this[`on${type}`] = handler; },
+  };
+}
+
+// Start the page script. `answers` maps a path to a JSON body. A path without a body gives a failed request.
+async function openPage(answers) {
+  const elements = new Map();
+  const $ = (id) => {
+    if (!elements.has(id)) elements.set(id, element());
+    return elements.get(id);
+  };
+  $('contribute').hidden = true; // As in the HTML file.
+  $('phases').children = ['Setup', 'Phase2Contribute', 'Phase2Beacon', 'Closed'].map((phase) => ({ ...element(), dataset: { phase } }));
+  const requests = [];
+  const fetch = async (path) => {
+    requests.push(path);
+    if (!answers[path]) throw new Error('request failed');
+    return { status: 200, json: async () => answers[path] };
+  };
+  vm.runInNewContext(script, {
+    document: { getElementById: $, createElement: element }, fetch, AbortSignal,
+    setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0,
+  });
+  // The stub answers at once. One turn of the event loop completes the first refresh.
+  await new Promise((resolve) => setImmediate(resolve));
+  return { $, requests, refresh: () => $('refresh').onclick() };
+}
+
+function status({ phase = 'Phase2Contribute', permissioned = true, name = 'zklogin-v2', recent = [], chainLength = recent.length } = {}) {
+  return {
+    ok: true, asOf: Date.now(), network: 'testnet', ceremonyId: '0x1', name, title: null,
+    attestor: { state: 'waiting', detail: '', stale: false, startedAt: 1, activityAt: 1, lastChainReadAt: 1, error: null },
+    ceremony: { phase, permissioned, chainLength, slot: { state: 'Open', address: null, name: '', reportedName: '', until: null }, recent },
+  };
+}
+
+test('the contribute panel shows only during the contributions and with a ceremony name', async () => {
+  const answers = { '/status.json': status() };
+  const page = await openPage(answers);
+  assert.equal(page.$('contribute').hidden, false);
+  assert.equal(page.$('contribute-access').textContent, 'You need an invitation from the organizer.');
+  assert.equal(page.$('contribute-link').href, 'https://github.com/MystenLabs/groth16-ceremony/blob/main/ceremonies/zklogin-v2/README.md');
+
+  answers['/status.json'] = status({ permissioned: false });
+  await page.refresh();
+  assert.equal(page.$('contribute').hidden, false);
+  assert.equal(page.$('contribute-access').textContent, 'Any person can contribute.');
+
+  for (const hiddenCase of [{ phase: 'Setup' }, { phase: 'Phase2Beacon' }, { phase: 'Closed' }, { name: null }]) {
+    answers['/status.json'] = status(hiddenCase);
+    await page.refresh();
+    assert.equal(page.$('contribute').hidden, true, JSON.stringify(hiddenCase));
+  }
+});

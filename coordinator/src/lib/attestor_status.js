@@ -1,9 +1,10 @@
 // Public, in-memory observations only. Never expose run files, funding receipts,
 // private URLs, or raw exceptions through the monitor.
 export class AttestorStatus {
-  constructor({ network, ceremonyId, title = null, pollMs, now = Date.now }) {
+  constructor({ network, ceremonyId, name = null, title = null, pollMs, now = Date.now }) {
     this.network = network;
-    // Public title of the ceremony for the status page, or null.
+    // The status page uses the folder name and the public title of the ceremony. Each value can be null.
+    this.name = name;
     this.title = title;
     this.ceremonyId = ceremonyId;
     this.now = now;
@@ -58,7 +59,7 @@ export class AttestorStatus {
     const stale = now >= this.staleAt;
     const ok = !!this.ceremony && !this.error && this.state !== 'starting' && !stale;
     return {
-      ok, asOf: now, network: this.network, ceremonyId: this.ceremonyId, title: this.title,
+      ok, asOf: now, network: this.network, ceremonyId: this.ceremonyId, name: this.name, title: this.title,
       attestor: {
         state: this.state, detail: this.detail, stale,
         startedAt: this.startedAt, activityAt: this.activityAt,

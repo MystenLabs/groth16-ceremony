@@ -74,7 +74,10 @@ test('status page and API report a stopped or stale loop as unhealthy even while
     const page = await fetch(`${base}${route}`);
     assert.equal(page.status, 200);
     assert.match(page.headers.get('content-security-policy'), /script-src 'self'/);
-    assert.match(await page.text(), /Ceremony monitor/);
+    const html = await page.text();
+    assert.match(html, /Ceremony monitor/);
+    // The page script shows the contribute panel. Without the script, the panel stays hidden.
+    assert.match(html, /<section class="panel" id="contribute" hidden>/);
   }
   const script = await fetch(`${base}/status.js`);
   assert.equal(script.status, 200);

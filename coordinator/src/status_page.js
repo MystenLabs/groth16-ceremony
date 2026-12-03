@@ -7,6 +7,8 @@ const duration = (ms) => {
   return `${Math.floor(seconds / 3600)}h ${Math.floor(seconds / 60) % 60}m`;
 };
 const utc = (ms) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19);
+// Each ceremony has its instructions in `ceremonies/<name>/README.md` of this repository.
+const INSTRUCTIONS_ROOT = 'https://github.com/MystenLabs/groth16-ceremony/blob/main/ceremonies';
 let latest = null;
 let receivedAt = 0;
 let unavailable = false;
@@ -51,6 +53,13 @@ function render() {
   text('contributor', active && c.slot.address ? c.slot.name || reported : 'No active contributor');
   text('contributor-address', active ? c.slot.address || '' : '');
   text('deadline', active && c.slot.until != null ? `Claim deadline: ${utc(c.slot.until)} UTC (Sui clock)` : '');
+  // Show the contribute panel only while the ceremony takes contributions. The link needs the ceremony name.
+  const showContribute = active && !!latest.name;
+  $('contribute').hidden = !showContribute;
+  if (showContribute) {
+    text('contribute-access', c.permissioned ? 'You need an invitation from the organizer.' : 'Any person can contribute.');
+    $('contribute-link').href = `${INSTRUCTIONS_ROOT}/${encodeURIComponent(latest.name)}/README.md`;
+  }
   const phases = [...$('phases').children];
   const phaseIndex = phases.findIndex((item) => item.dataset.phase === c.phase);
   phases.forEach((item, index) => {

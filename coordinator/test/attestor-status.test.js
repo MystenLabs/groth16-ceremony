@@ -53,8 +53,12 @@ test('public status projects only ceremony fields and caps recent entries', () =
   assert.doesNotMatch(JSON.stringify(result), /must-not-leak/);
 });
 
-test('the snapshot gives the ceremony title, or null without one', () => {
+test('the snapshot gives the ceremony name and title, or null without them', () => {
   const base = { network: 'testnet', ceremonyId: '0x1', pollMs: 5000 };
-  assert.equal(new AttestorStatus(base).snapshot().title, null);
-  assert.equal(new AttestorStatus({ ...base, title: 'zkLogin v2' }).snapshot().title, 'zkLogin v2');
+  const empty = new AttestorStatus(base).snapshot();
+  assert.equal(empty.name, null);
+  assert.equal(empty.title, null);
+  const named = new AttestorStatus({ ...base, name: 'zklogin-v2', title: 'zkLogin v2' }).snapshot();
+  assert.equal(named.name, 'zklogin-v2');
+  assert.equal(named.title, 'zkLogin v2');
 });
