@@ -172,6 +172,14 @@ node coordinator/src/admin.js seal --run "$RUN" --network "$NETWORK"
   beacon from the randomness of Sui. It fails while the chain is empty.
 - `seal` applies the beacon, verifies the final files, uploads them to Walrus, and
   closes the ceremony.
+- **End the contributions at 1,000 or before.** The ceremony object keeps each accepted
+  contribution, and Sui limits one object to 256,000 bytes. One contribution uses 138 bytes
+  plus its name, which has 64 bytes at most. Thus the object is full at about 1,250
+  contributions. Each address in the allowlist uses 32 bytes of the same space.
+- Near the limit, a `claim`, `submit`, or `accept` transaction fails. A contributor whose
+  `submit` fails has already paid for the upload.
+- `finalize-phase2` and `seal` together need about 250 free bytes. If one of them fails on
+  the object size, remove addresses from the allowlist with `remove-contributors`.
 
 ### 8. Audit the closed ceremony
 
