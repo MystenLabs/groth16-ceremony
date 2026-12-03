@@ -58,10 +58,15 @@ export function startCoordinatorHttpServer(port, workdir, { funding, monitor, qu
       return writeJson(rs, 400, { ok: false, error: 'Invalid request URL' });
     }
     const pathname = url.pathname;
-    if (rq.method === 'GET' && ['/status', '/status/', '/status.js', '/status.json'].includes(pathname)) {
+    if (rq.method === 'GET' && ['/status', '/status/', '/status.js', '/status.json', '/contributions.json'].includes(pathname)) {
       rs.setHeader('Cache-Control', 'no-store');
       rs.setHeader('X-Content-Type-Options', 'nosniff');
       rs.setHeader('Referrer-Policy', 'no-referrer');
+      if (pathname === '/contributions.json') {
+        if (!monitor) return writeJson(rs, 503, { ok: false, error: 'Attestor monitoring is not configured' });
+        // `/status.json` has only the latest rows. This address gives all of them to the status page.
+        return writeJson(rs, 200, { ok: true, ceremonyId: monitor.ceremonyId, contributions: monitor.contributions });
+      }
       if (pathname === '/status.json') {
         if (!monitor) return writeJson(rs, 503, { ok: false, error: 'Attestor monitoring is not configured' });
         const status = monitor.snapshot();

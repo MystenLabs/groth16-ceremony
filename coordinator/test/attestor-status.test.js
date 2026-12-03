@@ -51,10 +51,19 @@ test('public status projects only ceremony fields and caps recent entries', () =
   assert.equal(result.ceremony.recent[0].index, 25);
   assert.equal(result.ceremony.slot.until, 123456);
   assert.doesNotMatch(JSON.stringify(result), /must-not-leak/);
+  // The full list has all rows, newest first. The status has its first 20 rows.
+  assert.equal(status.contributions.length, 25);
+  assert.deepEqual(status.contributions[24], { index: 1, name: 'contributor-0', address: '0xa', acceptedAt: 0, blobId: '0xb' });
+  assert.deepEqual(result.ceremony.recent, status.contributions.slice(0, 20));
+  assert.doesNotMatch(JSON.stringify(status.contributions), /must-not-leak/);
 });
 
-test('the snapshot gives the ceremony title, or null without one', () => {
+test('the snapshot gives the ceremony name and title, or null without them', () => {
   const base = { network: 'testnet', ceremonyId: '0x1', pollMs: 5000 };
-  assert.equal(new AttestorStatus(base).snapshot().title, null);
-  assert.equal(new AttestorStatus({ ...base, title: 'zkLogin v2' }).snapshot().title, 'zkLogin v2');
+  const empty = new AttestorStatus(base).snapshot();
+  assert.equal(empty.name, null);
+  assert.equal(empty.title, null);
+  const named = new AttestorStatus({ ...base, name: 'zklogin-v2', title: 'zkLogin v2' }).snapshot();
+  assert.equal(named.name, 'zklogin-v2');
+  assert.equal(named.title, 'zkLogin v2');
 });

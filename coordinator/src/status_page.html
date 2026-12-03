@@ -136,9 +136,13 @@
       <div><div class="label">Ceremony ID</div><p class="identifier mono" id="ceremony-id">—</p><div class="hint" id="chain-read">No chain observation yet</div></div>
     </div>
   </section>
+  <section class="panel" id="contribute" hidden>
+    <div class="panel-title"><h2>How to contribute</h2></div>
+    <p><span id="contribute-access"></span> <a id="contribute-link" href="https://github.com/MystenLabs/groth16-ceremony">Read the instructions</a>.</p>
+  </section>
   <section class="panel">
-    <div class="panel-title"><h2>Recent accepted contributions</h2><span class="hint">Latest 20 · newest first</span></div>
-    <div class="table-wrap"><table><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Contributor</th><th scope="col">Accepted (UTC)</th></tr></thead><tbody id="recent"></tbody></table></div>
+    <div class="panel-title"><h2>Accepted contributions</h2><span class="hint" id="contributions-note">Newest first</span></div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Contributor</th><th scope="col">Accepted (UTC)</th></tr></thead><tbody id="contributions"></tbody></table></div>
     <p class="empty" id="empty">Accepted contributions will appear here.</p>
   </section>
   <footer><span id="refresh-time">Refreshes automatically every 30 seconds</span><span><button id="refresh" type="button">Refresh now</button> &nbsp; <a href="/status.json">JSON status</a></span></footer>

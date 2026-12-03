@@ -50,6 +50,25 @@ test('malformed request URLs return 400 and leave the server available', async (
   assert.deepEqual(await good.json(), { ok: true });
 });
 
+test('the contributions address gives all accepted contributions, newest first', async (t) => {
+  const monitor = new AttestorStatus({ network: 'testnet', ceremonyId: addr('b'), pollMs: 5000 });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ceremony-contributions-http-'));
+  const server = startCoordinatorHttpServer(0, dir, { monitor });
+  t.after(async () => { await closeServer(server); fs.rmSync(dir, { recursive: true, force: true }); });
+  await once(server, 'listening');
+  const url = `http://127.0.0.1:${server.address().port}/contributions.json`;
+  assert.deepEqual(await (await fetch(url)).json(), { ok: true, ceremonyId: addr('b'), contributions: [] });
+  const chain = Array.from({ length: 25 }, (_, i) => ({ name: `contributor-${i}`, contributor: addr('a'), ts_ms: String(i), blob_id: '0xb' }));
+  monitor.observe({ phase: { '@variant': 'Phase2Contribute' }, chain, slot: { '@variant': 'Open' } });
+  const response = await fetch(url);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const { contributions } = await response.json();
+  assert.equal(contributions.length, 25);
+  assert.deepEqual(contributions[0], { index: 25, name: 'contributor-24', address: addr('a'), acceptedAt: 24, blobId: '0xb' });
+  assert.equal((await fetch(url, { method: 'POST' })).status, 404);
+});
+
 test('status page and API report a stopped or stale loop as unhealthy even while HTTP is serving', async (t) => {
   let now = 100_000;
   const monitor = new AttestorStatus({ network: 'testnet', ceremonyId: addr('b'), pollMs: 5000, now: () => now });
@@ -74,7 +93,10 @@ test('status page and API report a stopped or stale loop as unhealthy even while
     const page = await fetch(`${base}${route}`);
     assert.equal(page.status, 200);
     assert.match(page.headers.get('content-security-policy'), /script-src 'self'/);
-    assert.match(await page.text(), /Ceremony monitor/);
+    const html = await page.text();
+    assert.match(html, /Ceremony monitor/);
+    // The page script shows the contribute panel. Without the script, the panel stays hidden.
+    assert.match(html, /<section class="panel" id="contribute" hidden>/);
   }
   const script = await fetch(`${base}/status.js`);
   assert.equal(script.status, 200);

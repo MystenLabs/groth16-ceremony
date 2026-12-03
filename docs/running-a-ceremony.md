@@ -36,7 +36,8 @@ Check these items on the machine that runs the coordinator:
   One file can be up to 256 MiB.
 - **Public address.** The contributor CLI needs a healthy answer from `/status.json` of
   the attestor before it claims a slot. So the attestor needs a public HTTPS address.
-  `coordinator/Caddyfile.example` has a reverse proxy configuration.
+  `coordinator/Caddyfile.example` has a reverse proxy configuration. It serves copies of
+  `status_page.html` and `status_page.js`. Copy the two files again after each change of the status page.
 
 ## Steps
 
@@ -136,7 +137,9 @@ Add a folder `ceremonies/<name>/` for the ceremony and commit it. It has two fil
   the Walrus blob ID of the phase-1 file, so that the audit can download the file.
 - `README.md` with the instructions for the contributors.
 
-Restart the attestor after you add the folder. It reads the title for the status page at startup.
+Restart the attestor after you add the folder. It reads the title and the folder name for the status
+page at startup. During the contributions, the status page links to the `README.md` on the `main`
+branch. So merge the folder into `main` before the restart.
 
 Contributors then run `./ceremony contribute <name>`. A contributor gets the fees from
 the private funding link, or funds the printed address. In a ceremony with an allowlist,
