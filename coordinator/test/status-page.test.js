@@ -1,7 +1,8 @@
 // Run the status page script without a browser.
 //
 // How it works:
-// 1. A stub `document` gives one plain object for each element ID.
+// 1. A stub `document` has one plain object for each element ID of `status_page.html`.
+//    An ID that the HTML file does not have is an error.
 // 2. A stub `fetch` answers each request from a map that the test owns.
 // 3. `node:vm` runs `status_page.js` with these stubs. The script starts the first refresh.
 // 4. The handler of the "Refresh now" button starts each later refresh.
@@ -11,6 +12,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const script = fs.readFileSync(new URL('../src/status_page.js', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../src/status_page.html', import.meta.url), 'utf8');
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+// The answer of a server that does not have the address. It has no JSON body.
+const NOT_FOUND = Symbol('not found');
 
 function element() {
   return {
@@ -22,11 +27,12 @@ function element() {
   };
 }
 
-// Start the page script. `answers` maps a path to a JSON body. A path without a body gives a failed request.
+// Start the page script. `answers` maps a path to a JSON body, or to `NOT_FOUND`.
+// A path without an answer gives a failed request.
 async function openPage(answers) {
-  const elements = new Map();
+  const elements = new Map(ids.map((id) => [id, element()]));
   const $ = (id) => {
-    if (!elements.has(id)) elements.set(id, element());
+    if (!elements.has(id)) throw new Error(`status_page.html has no element with the ID "${id}"`);
     return elements.get(id);
   };
   $('contribute').hidden = true; // As in the HTML file.
@@ -35,6 +41,7 @@ async function openPage(answers) {
   const fetch = async (path) => {
     requests.push(path);
     if (!answers[path]) throw new Error('request failed');
+    if (answers[path] === NOT_FOUND) return { status: 404, json: async () => { throw new SyntaxError('no JSON body'); } };
     return { status: 200, json: async () => answers[path] };
   };
   vm.runInNewContext(script, {
@@ -106,4 +113,14 @@ test('the table shows the latest rows from the status when the full list is not 
   answers['/contributions.json'] = { contributions: rows(25) };
   await page.refresh();
   assert.equal(page.$('contributions-note').textContent, 'All 25 · newest first');
+});
+
+test('the page works with an old attestor, which gives no ceremony name and no list of contributions', async () => {
+  const oldStatus = status({ recent: rows(25).slice(0, 20), chainLength: 25 });
+  delete oldStatus.name;
+  const page = await openPage({ '/status.json': oldStatus, '/contributions.json': NOT_FOUND });
+  assert.equal(page.$('contribute').hidden, true);
+  assert.equal(page.$('contributions').children.length, 20);
+  assert.equal(page.$('contributions-note').textContent, 'Latest 20 · newest first');
+  assert.equal(page.$('health').dataset.tone, 'good');
 });

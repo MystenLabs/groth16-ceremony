@@ -1,4 +1,8 @@
 zkceremony.sui.io {
+    # Compress the status page and its data. The list of contributions can be some hundred kilobytes.
+    @status_data path /status /status/ /status.js /status.json /contributions.json
+    encode @status_data zstd gzip
+
     handle /healthz {
         respond "ceremony proxy ready
 " 200
