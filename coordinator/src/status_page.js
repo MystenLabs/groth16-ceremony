@@ -10,7 +10,7 @@ const utc = (ms) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19);
 // Each ceremony has its instructions in `ceremonies/<name>/README.md` of this repository.
 const INSTRUCTIONS_ROOT = 'https://github.com/MystenLabs/groth16-ceremony/blob/main/ceremonies';
 let latest = null;
-// Rows of the contributions table, newest first.
+// Rows of the contributions table, newest first. They start at the newest contribution and have no gap.
 let contributions = [];
 let receivedAt = 0;
 let unavailable = false;
@@ -89,20 +89,35 @@ function showContributions(total) {
   text('contributions-note', `${contributions.length < total ? 'Latest' : 'All'} ${contributions.length} · newest first`);
 }
 
-// Get the full list at the start, and again only when the count changes.
-async function updateContributions(status) {
-  const total = status.ceremony?.chainLength ?? 0;
-  if (contributions.length === total) return;
+// Add the recent rows of the status to the rows of the page. Return the same array if no row is new.
+function withRecent(rows, recent) {
+  const newest = rows[0]?.index ?? 0;
+  const newer = recent.filter((row) => row.index > newest);
+  if (!newer.length) return rows;
+  // A gap between the newer rows and the rows of the page makes the rows of the page unusable.
+  return newer.at(-1).index === newest + 1 ? [...newer, ...rows] : newer;
+}
+
+// Get all rows from the attestor. Return null if the request fails.
+async function fetchContributions() {
   try {
     const response = await fetch('/contributions.json', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     const list = response.status === 200 ? (await response.json()).contributions : null;
-    if (!Array.isArray(list)) throw new Error('Contributions unavailable');
-    contributions = list;
+    return Array.isArray(list) ? list : null;
   } catch {
-    // Without the full list, show the latest rows from the status.
-    contributions = status.ceremony?.recent || [];
+    return null;
   }
-  showContributions(total);
+}
+
+// The status has the recent rows. Get the full list only when rows are still missing.
+async function updateContributions(status) {
+  const c = status.ceremony;
+  if (!c) return;
+  let rows = withRecent(contributions, c.recent);
+  if (rows.length < c.chainLength) rows = await fetchContributions() ?? rows;
+  if (rows === contributions) return;
+  contributions = rows;
+  showContributions(c.chainLength);
 }
 
 async function refresh() {
