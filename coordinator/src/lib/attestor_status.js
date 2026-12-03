@@ -12,6 +12,8 @@ export class AttestorStatus {
     this.startedAt = now();
     this.lastChainReadAt = null;
     this.ceremony = null;
+    // All accepted contributions, newest first. Each row has public fields only.
+    this.contributions = [];
     this.error = null;
     this.activity('starting', 'Checking base artifacts');
   }
@@ -31,6 +33,10 @@ export class AttestorStatus {
     const earlierName = !slot.name && who ? chain.findLast((c) => c.contributor?.toLowerCase() === who)?.name || '' : '';
     this.lastChainReadAt = this.now();
     this.error = null;
+    this.contributions = chain.map((c, i) => ({
+      index: i + 1, name: c.name, address: c.contributor,
+      acceptedAt: Number(c.ts_ms), blobId: c.blob_id,
+    })).reverse();
     this.ceremony = {
       phase: j.phase?.['@variant'] || 'Setup',
       permissioned: j.permissioned,
@@ -40,10 +46,7 @@ export class AttestorStatus {
         state: slot['@variant'] || 'Open', address: slot.who || null,
         name: slot.name || '', reportedName: earlierName, until: slot.until_ms == null ? null : Number(slot.until_ms),
       },
-      recent: chain.slice(-20).reverse().map((c, i) => ({
-        index: chain.length - i, name: c.name, address: c.contributor,
-        acceptedAt: Number(c.ts_ms), blobId: c.blob_id,
-      })),
+      recent: this.contributions.slice(0, 20),
     };
     this.activity('waiting', this.ceremony.phase === 'Phase2Contribute'
       ? 'Waiting for a submission' : `Monitoring ceremony phase: ${this.ceremony.phase}`);

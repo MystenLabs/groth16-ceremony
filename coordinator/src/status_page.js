@@ -10,6 +10,8 @@ const utc = (ms) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19);
 // Each ceremony has its instructions in `ceremonies/<name>/README.md` of this repository.
 const INSTRUCTIONS_ROOT = 'https://github.com/MystenLabs/groth16-ceremony/blob/main/ceremonies';
 let latest = null;
+// Rows of the contributions table, newest first.
+let contributions = [];
 let receivedAt = 0;
 let unavailable = false;
 let loading = false;
@@ -70,6 +72,39 @@ function render() {
   });
 }
 
+function showContributions(total) {
+  // Use textContent for all names and addresses, including untrusted names.
+  $('contributions').replaceChildren();
+  for (const contribution of contributions) {
+    const row = document.createElement('tr');
+    for (const [i, value] of [contribution.index, contribution.name || 'Unnamed', contribution.address, utc(contribution.acceptedAt)].entries()) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      if (i === 2) { cell.className = 'mono address-cell'; }
+      row.append(cell);
+    }
+    $('contributions').append(row);
+  }
+  $('empty').hidden = !!contributions.length;
+  text('contributions-note', `${contributions.length < total ? 'Latest' : 'All'} ${contributions.length} · newest first`);
+}
+
+// Get the full list at the start, and again only when the count changes.
+async function updateContributions(status) {
+  const total = status.ceremony?.chainLength ?? 0;
+  if (contributions.length === total) return;
+  try {
+    const response = await fetch('/contributions.json', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    const list = response.status === 200 ? (await response.json()).contributions : null;
+    if (!Array.isArray(list)) throw new Error('Contributions unavailable');
+    contributions = list;
+  } catch {
+    // Without the full list, show the latest rows from the status.
+    contributions = status.ceremony?.recent || [];
+  }
+  showContributions(total);
+}
+
 async function refresh() {
   if (loading) return;
   loading = true;
@@ -82,19 +117,9 @@ async function refresh() {
     latest = status;
     receivedAt = Date.now();
     unavailable = false;
-    // Use textContent for all names and addresses, including untrusted names.
-    $('recent').replaceChildren();
-    for (const contribution of status.ceremony?.recent || []) {
-      const row = document.createElement('tr');
-      for (const [i, value] of [contribution.index, contribution.name || 'Unnamed', contribution.address, utc(contribution.acceptedAt)].entries()) {
-        const cell = document.createElement('td');
-        cell.textContent = value;
-        if (i === 2) { cell.className = 'mono address-cell'; }
-        row.append(cell);
-      }
-      $('recent').append(row);
-    }
-    $('empty').hidden = !!status.ceremony?.recent.length;
+    // Show the status first. The list of contributions can take longer.
+    render();
+    await updateContributions(status);
   } catch {
     unavailable = true;
   } finally {

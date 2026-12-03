@@ -51,6 +51,11 @@ test('public status projects only ceremony fields and caps recent entries', () =
   assert.equal(result.ceremony.recent[0].index, 25);
   assert.equal(result.ceremony.slot.until, 123456);
   assert.doesNotMatch(JSON.stringify(result), /must-not-leak/);
+  // The full list has all rows, newest first. The status has its first 20 rows.
+  assert.equal(status.contributions.length, 25);
+  assert.deepEqual(status.contributions[24], { index: 1, name: 'contributor-0', address: '0xa', acceptedAt: 0, blobId: '0xb' });
+  assert.deepEqual(result.ceremony.recent, status.contributions.slice(0, 20));
+  assert.doesNotMatch(JSON.stringify(status.contributions), /must-not-leak/);
 });
 
 test('the snapshot gives the ceremony name and title, or null without them', () => {

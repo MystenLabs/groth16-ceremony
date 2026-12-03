@@ -25,7 +25,7 @@ zkceremony.sui.io {
         file_server
     }
 
-    # Includes /status.json, funding, telemetry, heartbeats, and queue activity.
+    # Includes /status.json, /contributions.json, funding, telemetry, heartbeats, and queue activity.
     handle {
         reverse_proxy 127.0.0.1:8090
     }

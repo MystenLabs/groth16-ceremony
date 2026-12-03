@@ -72,3 +72,38 @@ test('the contribute panel shows only during the contributions and with a ceremo
     assert.equal(page.$('contribute').hidden, true, JSON.stringify(hiddenCase));
   }
 });
+
+// Make `count` rows, newest first, in the form of `/contributions.json`.
+function rows(count) {
+  return Array.from({ length: count }, (_, i) => ({ index: count - i, name: `contributor-${count - i}`, address: '0xa', acceptedAt: 0, blobId: '0xb' }));
+}
+
+test('the table shows all contributions and loads them again only when the count changes', async () => {
+  const answers = { '/status.json': status({ recent: rows(25).slice(0, 20), chainLength: 25 }), '/contributions.json': { contributions: rows(25) } };
+  const page = await openPage(answers);
+  assert.equal(page.$('contributions').children.length, 25);
+  assert.equal(page.$('contributions').children[0].children[1].textContent, 'contributor-25');
+  assert.equal(page.$('contributions-note').textContent, 'All 25 · newest first');
+  assert.equal(page.$('empty').hidden, true);
+
+  await page.refresh();
+  assert.deepEqual(page.requests, ['/status.json', '/contributions.json', '/status.json']);
+
+  answers['/status.json'] = status({ recent: rows(26).slice(0, 20), chainLength: 26 });
+  answers['/contributions.json'] = { contributions: rows(26) };
+  await page.refresh();
+  assert.equal(page.$('contributions').children.length, 26);
+  assert.equal(page.$('contributions-note').textContent, 'All 26 · newest first');
+});
+
+test('the table shows the latest rows from the status when the full list is not available', async () => {
+  const answers = { '/status.json': status({ recent: rows(25).slice(0, 20), chainLength: 25 }) };
+  const page = await openPage(answers);
+  assert.equal(page.$('contributions').children.length, 20);
+  assert.equal(page.$('contributions-note').textContent, 'Latest 20 · newest first');
+  // The page is not marked as unavailable, and it tries the full list again at the next refresh.
+  assert.equal(page.$('health').dataset.tone, 'good');
+  answers['/contributions.json'] = { contributions: rows(25) };
+  await page.refresh();
+  assert.equal(page.$('contributions-note').textContent, 'All 25 · newest first');
+});
