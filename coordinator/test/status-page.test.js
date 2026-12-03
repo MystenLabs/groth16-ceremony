@@ -85,22 +85,64 @@ function rows(count) {
   return Array.from({ length: count }, (_, i) => ({ index: count - i, name: `contributor-${count - i}`, address: '0xa', acceptedAt: 0, blobId: '0xb' }));
 }
 
-test('the table shows all contributions and loads them again only when the count changes', async () => {
+test('the table shows all contributions, and new contributions come from the status', async () => {
   const answers = { '/status.json': status({ recent: rows(25).slice(0, 20), chainLength: 25 }), '/contributions.json': { contributions: rows(25) } };
   const page = await openPage(answers);
-  assert.equal(page.$('contributions').children.length, 25);
-  assert.equal(page.$('contributions').children[0].children[1].textContent, 'contributor-25');
+  const names = () => page.$('contributions').children.map((row) => row.children[1].textContent);
+  assert.equal(names().length, 25);
+  assert.equal(names()[0], 'contributor-25');
   assert.equal(page.$('contributions-note').textContent, 'All 25 · newest first');
   assert.equal(page.$('empty').hidden, true);
 
+  // A refresh without a new row does not draw the table again.
+  const firstRow = page.$('contributions').children[0];
   await page.refresh();
-  assert.deepEqual(page.requests, ['/status.json', '/contributions.json', '/status.json']);
+  assert.equal(page.$('contributions').children[0], firstRow);
 
+  // The status has the new row. The page does not need the full list, so a failed request cannot occur.
+  delete answers['/contributions.json'];
   answers['/status.json'] = status({ recent: rows(26).slice(0, 20), chainLength: 26 });
-  answers['/contributions.json'] = { contributions: rows(26) };
   await page.refresh();
-  assert.equal(page.$('contributions').children.length, 26);
   assert.equal(page.$('contributions-note').textContent, 'All 26 · newest first');
+
+  // The oldest of the 20 recent rows is row 27, the row after the newest row of the page.
+  answers['/status.json'] = status({ recent: rows(46).slice(0, 20), chainLength: 46 });
+  await page.refresh();
+  assert.deepEqual(names(), rows(46).map((row) => row.name));
+  assert.equal(page.$('contributions-note').textContent, 'All 46 · newest first');
+  assert.deepEqual(page.requests, ['/status.json', '/contributions.json', '/status.json', '/status.json', '/status.json']);
+});
+
+test('after a gap, the table shows the recent rows until the full list comes', async () => {
+  const answers = { '/status.json': status({ recent: rows(25).slice(0, 20), chainLength: 25 }), '/contributions.json': { contributions: rows(25) } };
+  const page = await openPage(answers);
+  assert.equal(page.$('contributions-note').textContent, 'All 25 · newest first');
+
+  // The recent rows start at row 27, so row 26 is missing. The request for the full list fails.
+  delete answers['/contributions.json'];
+  answers['/status.json'] = status({ recent: rows(46).slice(0, 20), chainLength: 46 });
+  await page.refresh();
+  assert.equal(page.$('contributions').children.length, 20);
+  assert.equal(page.$('contributions').children[19].children[1].textContent, 'contributor-27');
+  assert.equal(page.$('contributions-note').textContent, 'Latest 20 · newest first');
+  assert.equal(page.$('health').dataset.tone, 'good');
+
+  answers['/contributions.json'] = { contributions: rows(46) };
+  await page.refresh();
+  assert.equal(page.$('contributions-note').textContent, 'All 46 · newest first');
+});
+
+test('a status without ceremony data keeps the table', async () => {
+  const answers = { '/status.json': status({ recent: rows(5) }) };
+  const page = await openPage(answers);
+  assert.equal(page.$('contributions-note').textContent, 'All 5 · newest first');
+
+  // The snapshot of the attestor has no ceremony data before the first read of the chain.
+  const starting = status();
+  answers['/status.json'] = { ...starting, ok: false, ceremony: null, attestor: { ...starting.attestor, state: 'starting' } };
+  await page.refresh();
+  assert.equal(page.$('health-title').textContent, 'Attestor starting');
+  assert.equal(page.$('contributions').children.length, 5);
 });
 
 test('the table shows the latest rows from the status when the full list is not available', async () => {
