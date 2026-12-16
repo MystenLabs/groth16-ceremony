@@ -7,22 +7,11 @@ of the ceremony, and Walrus stores each file. The code works for any Groth16 cir
 
 | Ceremony | Network | State | Links |
 | --- | --- | --- | --- |
-| zkLogin v2 | Sui mainnet | Open for invited contributors | [Instructions](ceremonies/zklogin-v2/README.md) · [Status](https://zkceremony.sui.io/status) |
+| zkLogin v2 | Sui mainnet | Closed on 2026-12-16 | [Instructions](ceremonies/zklogin-v2/README.md) · [Record](https://github.com/sui-foundation/zklogin-ceremony-contributions/blob/main/v2/README.md) · [Status](https://zkceremony.sui.io/status) |
 
-The zkLogin v2 ceremony has two periods:
-
-1. **Invited period (now).** The organizer invites each contributor.
-2. **Open period (later).** Any person can contribute. The instructions will say when it
-   starts and how the fees are paid.
-
-A contributor runs one command:
-
-```sh
-git clone https://github.com/MystenLabs/groth16-ceremony.git
-./groth16-ceremony/ceremony contribute zklogin-v2
-```
-
-The instructions of each ceremony give the details.
+The zkLogin v2 ceremony closed on 2026-12-16 with 105 contributions. The organizer invited all contributors.
+The [record](https://github.com/sui-foundation/zklogin-ceremony-contributions/blob/main/v2/README.md) gives the final keys and their hashes.
+[Verify a ceremony](docs/verify-a-ceremony.md) shows how to audit it.
 
 ## How it works
 
