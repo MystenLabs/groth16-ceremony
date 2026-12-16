@@ -9,7 +9,7 @@ of the ceremony, and Walrus stores each file. The code works for any Groth16 cir
 | --- | --- | --- | --- |
 | zkLogin v2 | Sui mainnet | Closed on 2026-12-16 | [Instructions](ceremonies/zklogin-v2/README.md) · [Record](https://github.com/sui-foundation/zklogin-ceremony-contributions/blob/main/v2/README.md) · [Status](https://zkceremony.sui.io/status) |
 
-The zkLogin v2 ceremony closed on 2026-12-16 with 105 contributions. All contributors were invited.
+The zkLogin v2 ceremony closed on 2026-12-16 with 105 contributions. The organizer invited all contributors.
 The [record](https://github.com/sui-foundation/zklogin-ceremony-contributions/blob/main/v2/README.md) gives the final keys and their hashes.
 [Verify a ceremony](docs/verify-a-ceremony.md) shows how to audit it.
 

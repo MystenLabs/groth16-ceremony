@@ -15,8 +15,8 @@ The [status page](https://zkceremony.sui.io/status) shows the ceremony state and
 
 ## Before you start
 
-- You needed an invitation from the organizer, because the ceremony used an allowlist.
-  The organizer paid your fees through the funding link.
+- You need an invitation from the organizer, because the ceremony uses an allowlist.
+  The organizer pays your fees through the funding link.
 - You need Git and Node.js 22, 24, or 26. With nvm: `nvm install 24 && nvm use 24`.
 - You need a machine that can stay on for your turn. Keep the terminal open and the laptop lid up.
 - Use a machine with 6 or more CPU cores and 8 GB or more of memory. With 4 cores or fewer,
