@@ -11,8 +11,10 @@ npm --prefix coordinator ci
 NODE_OPTIONS=--max-old-space-size=65536 node coordinator/src/audit.js zklogin-v2
 ```
 
-You need Node.js 22, 24, or 26, Git, and the Walrus CLI. The audit of the closed zkLogin v2
-ceremony needs 48 GB of memory and 30 GB of free disk space. It takes about 2 hours.
+You need Node.js 22, 24, or 26, Git, and the Walrus CLI. For the closed zkLogin v2 ceremony,
+use a machine with 48 GB or more of memory and 25 GB of free disk space. At its peak, the
+audit used 38 GB of memory. It used 21 GB of disk space. On a server with a fast network
+connection, the audit took 80 minutes.
 
 The check of the final proving key of zkLogin v2 needs a large heap. `NODE_OPTIONS` sets the
 heap limit to 64 GiB. Without it, the audit uses a limit of 16 GiB. The audit then stops
