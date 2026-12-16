@@ -3,6 +3,11 @@
 These are the instructions for a contributor to the zkLogin v2 trusted-setup ceremony.
 The ceremony makes the Groth16 proving and verification keys for the zkLogin v2 circuit.
 
+**Status: the ceremony closed on 2026-12-16 with 105 contributions. It accepts no more
+contributions.** The [record](https://github.com/sui-foundation/zklogin-ceremony-contributions/blob/main/v2/README.md) gives the final keys and their hashes.
+[Verify a ceremony](../../docs/verify-a-ceremony.md) shows how to audit the ceremony.
+To check that the ceremony includes your contribution, see [Find your hash on-chain](#find-your-hash-on-chain).
+
 Your contribution adds a secret random value to the parameters. The final keys are
 secure if one contributor is honest. So each honest contributor makes the result stronger.
 
@@ -10,11 +15,8 @@ The [status page](https://zkceremony.sui.io/status) shows the ceremony state and
 
 ## Before you start
 
-- The ceremony has two periods. In the invited period, you need an invitation from the
-  organizer, because the ceremony uses an allowlist. The organizer pays your fees through
-  the funding link. In the open period, any person can contribute. **The ceremony is now
-  in the invited period.** This page will say when the open period starts and how the
-  fees are paid.
+- You needed an invitation from the organizer, because the ceremony used an allowlist.
+  The organizer paid your fees through the funding link.
 - You need Git and Node.js 22, 24, or 26. With nvm: `nvm install 24 && nvm use 24`.
 - You need a machine that can stay on for your turn. Keep the terminal open and the laptop lid up.
 - Use a machine with 6 or more CPU cores and 8 GB or more of memory. With 4 cores or fewer,
@@ -122,8 +124,8 @@ The CLI checks the balance of the contribution address first:
 - Not enough funds, with a funding link: it asks the server of the organizer to
   enroll and fund the address.
 - Not enough funds, without a funding link: it shows the address and waits for
-  you to fund it. Send at least 0.05 SUI and 3 WAL to that address. In the invited
-  period, also ask the organizer to add the address to the allowlist.
+  you to fund it. Send at least 0.05 SUI and 3 WAL to that address. Also ask
+  the organizer to add the address to the allowlist.
 
 The funding link is a shared credential. Do not publish it. The CLI never stores or
 prints it, and removes it from the log. Automatic funding is once for each address.
@@ -163,14 +165,16 @@ the key in `state.json` has no more use. Keep the receipt.
 | R1CS `b2sum` | `bc8cdc434586a667aca8f5ab7c11ee14ece87e231570c43845a1cb0a8d82b268ed5dff1388f642476ad6c94c2f1451419e0a93ea57b8eb187163702f14af142f` |
 | R1CS on Walrus | Blob id `kQP5kFOpd6GN48C5B2vBaZqWwyEaeIHrGc9Eb4x_Ods`. The `r1cs_blob_id` field of the ceremony object is the shared blob object `0xa30ba93ee67719f124f4b1b374e3123d4679ddc97121cb948928c131a9341991`. |
 | Network | Sui mainnet |
-| Access | Permissioned now: the organizer adds each contributor to the allowlist. The organizer will change it to permissionless for the open period. The `permissioned` field of the ceremony object shows the current mode. |
+| Access | Permissioned: the organizer added each contributor to the allowlist. The ceremony closed with this mode. |
 | Turn length | 20 minutes |
 | Ceremony object | `0xed7a3922c4eb8c7efa4392b5918118ef73f865a362a54d1260c0cbbc83e6bb71`, also in [`ceremony.json`](ceremony.json) |
 | Move package | `0x59c61edc0603f301b0295a5d2a9ace510bd26df2c4ca64c8dc91aecc75d08a28` |
 | Phase 1 | Contribution `0086` of the Perpetual Powers of Tau, reduced from 2^28 to 2^21, with drand round 6440000 as the final beacon. Its chain has 67 contributions, because the chain continues from contribution `0058` at contribution `0078`. |
 | Phase 1 file | `ppot_0086_21.ptau`, Walrus blob id `8V0atXFR_OLyOzdVtLQ9IN6H88PQmgE9YgSD7BbeqIE`. The [prepared files page](https://github.com/mahdi-mysten/perpetualpowersoftau/tree/ppot-0086-prepared#prepared-and-truncated-files) shows how to get and verify it. |
 | Phase 1 `b2sum` | `c9972d6f19100faad8382a585dac7fed6090320228c1bb0e64e32cc5689c340e4e8aeb4790eb1297649de83a798b4cebe624d9da4e74fa94d8767c4047c12a62`. The `phase1_digest` field of the ceremony object must have the same value. |
-| Final beacon of phase 2 | Drawn on-chain from Sui randomness when the organizer ends the contributions |
+| Contributions | 105 accepted contributions, from 2026-11-16 to 2026-12-14 |
+| Final beacon of phase 2 | `6001137452c8b80f16111e13a2999f6a8f7616cf94a644ede29020d126c96723`. Sui randomness drew it on-chain on 2026-12-16. It is entry 106 of the chain. |
+| Final keys | `zkLogin-v2.zkey` and `zkLogin-v2.vkey.json`. The [record](https://github.com/sui-foundation/zklogin-ceremony-contributions/blob/main/v2/README.md) gives their hashes and Walrus blob IDs. |
 
 The [repository README](../../README.md) describes how the ceremony works and what it guarantees.
 [Verify a ceremony](../../docs/verify-a-ceremony.md) shows how to check the record.

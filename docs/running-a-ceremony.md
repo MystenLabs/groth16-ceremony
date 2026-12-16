@@ -184,11 +184,15 @@ node coordinator/src/admin.js seal --run "$RUN" --network "$NETWORK"
 ### 8. Audit the closed ceremony
 
 ```sh
-node coordinator/src/audit.js --run "$RUN" --network "$NETWORK"
+NODE_OPTIONS=--max-old-space-size=65536 node coordinator/src/audit.js --run "$RUN" --network "$NETWORK"
 ```
 
 The audit downloads the public files and checks the complete chain against the
 on-chain record. It prints `audit OK` when each check passes.
+
+The check of the final proving key needs a large heap for a large circuit. The default
+limit is 16 GiB. The zkLogin v2 audit stopped with a heap error at that limit and passed
+with 64 GiB.
 
 The same command also works during the contributions. It then checks the accepted
 contributions up to now and prints `audit OK so far`.

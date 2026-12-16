@@ -8,10 +8,16 @@ git clone https://github.com/MystenLabs/groth16-ceremony.git
 cd groth16-ceremony
 npm --prefix coordinator ci
 
-node coordinator/src/audit.js zklogin-v2
+NODE_OPTIONS=--max-old-space-size=65536 node coordinator/src/audit.js zklogin-v2
 ```
 
-You need Node.js 22, 24, or 26, Git, the Walrus CLI, and 15 GB of free disk space. The name is a
+You need Node.js 22, 24, or 26, Git, and the Walrus CLI. The audit of the closed zkLogin v2
+ceremony needs 48 GB of memory and 30 GB of free disk space. It takes about 2 hours.
+
+The check of the final proving key of zkLogin v2 needs a large heap. `NODE_OPTIONS` sets the
+heap limit to 64 GiB. Without it, the audit uses a limit of 16 GiB, and it stops with a heap error.
+
+The name is a
 folder of [`ceremonies/`](../ceremonies/). Its `ceremony.json` gives the network, the
 ceremony object ID, and the Walrus blob ID of the phase-1 file. The audit downloads each
 file from Walrus. If you have the phase-1 file already, give it with `--ptau <file>`.
